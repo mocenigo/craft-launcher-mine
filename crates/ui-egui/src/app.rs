@@ -1158,6 +1158,7 @@ impl LauncherUi {
             status.show(&ctx, tl!("Status bar"), 1.0, footer.response.rect, look, |ui, rect| {
                 ui.painter().rect_filled(rect, 0.0, tokens.bg);
                 ui.painter().hline(rect.x_range(), rect.top() + 0.5, ui.visuals().widgets.noninteractive.bg_stroke);
+                crate::widgets::status_bar_drag(ui, rect);
                 let trigger = ui
                     .scope_builder(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(f32::from(footer_padding), 0.0))), |ui| self.footer(ui))
                     .inner;
