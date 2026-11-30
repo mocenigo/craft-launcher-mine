@@ -575,3 +575,6 @@ artcraft	AI image and video creation	Kreiranje slika i videa pomoću AI
 # Screen-reader names of the title bar and the status bar on macOS (English fallback; translations are maintained in craft-i18n).
 	Title bar	Title bar
 	Status bar	Status bar
+	Nightly only	Samo noćna verzija
+	Available in Developer Builds	Dostupno u Developer Builds
+stencilcraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lasersko rezanje

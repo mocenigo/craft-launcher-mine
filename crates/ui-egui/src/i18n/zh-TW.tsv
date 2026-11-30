@@ -561,3 +561,6 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 # Screen-reader names of the title bar and the status bar on macOS (English fallback; translations are maintained in craft-i18n).
 	Title bar	Title bar
 	Status bar	Status bar
+	Nightly only	僅限 Nightly
+	Available in Developer Builds	可在 Developer Builds 中取得
+stencilcraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射切割工作室
