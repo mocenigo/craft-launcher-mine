@@ -4094,6 +4094,46 @@ fn click_at(h: &mut Harness<'_, Option<LauncherUi>>, pos: egui::Pos2) -> Vec<egu
     asked
 }
 
+/// The logo is part of the title bar: a press and drag on it moves the window, as on the bar's
+/// empty space, and a click on it still goes home to Apps (storytold/artcraft#3126).
+#[test]
+fn dragging_the_header_logo_moves_the_window_and_a_click_still_goes_home() {
+    for bar in [artcraft_launcher_ui_egui::TitleBar::MacOs, artcraft_launcher_ui_egui::TitleBar::Custom] {
+        let (mut h, _) = harness_with_title_bar(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, bar);
+        h.run_steps(6);
+        let logo = h
+            .get_all_by_role_and_label(egui::accesskit::Role::Button, "ArtCraft")
+            .find(|n| n.rect().top() <= 20.0)
+            .expect("header ArtCraft home button")
+            .rect()
+            .center();
+        let mut asked = Vec::new();
+        for (pos, pressed) in [(logo, Some(true)), (logo + egui::vec2(30.0, 4.0), None), (logo + egui::vec2(30.0, 4.0), Some(false))] {
+            let input = h.input_mut();
+            input.events.push(egui::Event::PointerMoved(pos));
+            if let Some(pressed) = pressed {
+                input.events.push(egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            }
+            h.step();
+            asked.extend(h.output().viewport_output.values().flat_map(|v| v.commands.iter().cloned()));
+        }
+        assert!(asked.iter().any(|c| matches!(c, egui::ViewportCommand::StartDrag)), "{bar:?}: a drag on the logo must move the window");
+        h.run_steps(2);
+
+        h.get_by_label("Fonts").click();
+        h.run_steps(4);
+        assert_ne!(h.state().as_ref().expect("launcher").page(), artcraft_launcher_ui_egui::Page::Apps);
+        let asked = click_at(&mut h, logo);
+        assert!(!asked.iter().any(|c| matches!(c, egui::ViewportCommand::StartDrag)), "{bar:?}: a click on the logo is no window move");
+        assert_eq!(h.state().as_ref().expect("launcher").page(), artcraft_launcher_ui_egui::Page::Apps, "{bar:?}: a click on the logo goes home");
+    }
+}
+
 /// Above a dialog the caption buttons are for the pointer alone: Tab stays in the dialog, and a
 /// click just beside them is still the backdrop's (#853).
 #[test]

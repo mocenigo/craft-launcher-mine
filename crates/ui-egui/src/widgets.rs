@@ -205,6 +205,16 @@ pub fn title_bar_drag(ui: &mut Ui) {
     let band = resize_band(ui.ctx());
     let rect = Rect::from_min_max(r.min + vec2(band, band), r.max - vec2(band, 0.0));
     let resp = ui.interact(rect, ui.scope_id().with("title-bar"), Sense::click_and_drag());
+    move_window_on_drag(ui, &resp);
+    if resp.double_clicked() {
+        let maximized = ui.input(|i| i.viewport().maximized.unwrap_or(false));
+        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+    }
+}
+
+/// Moves the window when `resp`, a part of the title bar that senses drags, starts one: the bar's
+/// empty space, and the controls in it that are part of the title, such as the ArtCraft logo.
+pub fn move_window_on_drag(ui: &Ui, resp: &egui::Response) {
     // Each press moves the window at most once (`sent`). Where the release always arrives —
     // Windows, macOS, the web — egui's own `drag_started_by` says it and nothing else runs.
     // On Linux and the BSDs the window system never reports the release that ends a move
@@ -225,7 +235,7 @@ pub fn title_bar_drag(ui: &mut Ui) {
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     let held_move = {
-        let began = egui::Id::unique("window-move-began");
+        let began = resp.id.with("window-move-began"); // per bar part: a press elsewhere on the bar must not disarm the other part
         let press = ui.input(|i| {
             i.events.iter().find_map(|e| match e {
                 egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, .. } => Some(*pos),
@@ -251,10 +261,6 @@ pub fn title_bar_drag(ui: &mut Ui) {
         ui.ctx().data_mut(|d| d.insert_temp(sent, true));
         ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
         let_the_button_go(ui.ctx());
-    }
-    if resp.double_clicked() {
-        let maximized = ui.input(|i| i.viewport().maximized.unwrap_or(false));
-        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
     }
 }
 
