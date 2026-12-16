@@ -283,11 +283,11 @@ impl LauncherUi {
                 Rect::from_center_size(logo_center, logo)
             };
             crate::brand::paint(ui, logo_style, compact_brand, logo_rect, &t);
-            // A press and drag on the logo moves the window, as anywhere else in a title bar
+            // A drag on the logo moves the window and a double-click maximizes it, as anywhere else in a title bar
             let home =
                 ui.interact(cell, ui.scope_id().with("brand-home"), if bar == TitleBar::Native { Sense::click() } else { Sense::click_and_drag() });
             if bar != TitleBar::Native {
-                widgets::move_window_on_drag(ui, &home);
+                widgets::title_bar_part(ui, &home);
             }
             home.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("ArtCraft")));
             if home.has_focus() {

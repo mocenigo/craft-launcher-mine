@@ -205,16 +205,17 @@ pub fn title_bar_drag(ui: &mut Ui) {
     let band = resize_band(ui.ctx());
     let rect = Rect::from_min_max(r.min + vec2(band, band), r.max - vec2(band, 0.0));
     let resp = ui.interact(rect, ui.scope_id().with("title-bar"), Sense::click_and_drag());
-    move_window_on_drag(ui, &resp);
+    title_bar_part(ui, &resp);
+}
+
+/// What a part of the title bar does, as the bar's empty space and the controls in it that are
+/// part of the title (the ArtCraft logo): a drag `resp` starts moves the window, and a
+/// double-click maximizes or restores it.
+pub fn title_bar_part(ui: &Ui, resp: &egui::Response) {
     if resp.double_clicked() {
         let maximized = ui.input(|i| i.viewport().maximized.unwrap_or(false));
         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
     }
-}
-
-/// Moves the window when `resp`, a part of the title bar that senses drags, starts one: the bar's
-/// empty space, and the controls in it that are part of the title, such as the ArtCraft logo.
-pub fn move_window_on_drag(ui: &Ui, resp: &egui::Response) {
     // Each press moves the window at most once (`sent`). Where the release always arrives —
     // Windows, macOS, the web — egui's own `drag_started_by` says it and nothing else runs.
     // On Linux and the BSDs the window system never reports the release that ends a move
