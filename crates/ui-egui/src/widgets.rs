@@ -220,6 +220,17 @@ pub fn status_bar_drag(ui: &mut Ui, rect: Rect) {
 fn window_drag(ui: &mut Ui, rect: Rect, name: &str) {
     // Not `click_and_drag()`: that adds FOCUSABLE, an unlabeled Tab stop with no keyboard action.
     let resp = ui.interact(rect, ui.scope_id().with(name), Sense::CLICK | Sense::DRAG);
+    title_bar_part(ui, &resp);
+}
+
+/// What a part of the title bar does, as the bar's empty space and the controls in it that are
+/// part of the title (the ArtCraft logo): a drag `resp` starts moves the window, and a
+/// double-click maximizes or restores it.
+pub fn title_bar_part(ui: &Ui, resp: &egui::Response) {
+    if resp.double_clicked() {
+        let maximized = ui.input(|i| i.viewport().maximized.unwrap_or(false));
+        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+    }
     // Each press moves the window at most once (`sent`). Where the release always arrives —
     // Windows, macOS, the web — egui's own `drag_started_by` says it and nothing else runs.
     // On Linux and the BSDs the window system never reports the release that ends a move
@@ -240,7 +251,7 @@ fn window_drag(ui: &mut Ui, rect: Rect, name: &str) {
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     let held_move = {
-        let began = egui::Id::unique("window-move-began");
+        let began = resp.id.with("window-move-began"); // per bar part: a press elsewhere on the bar must not disarm the other part
         let press = ui.input(|i| {
             i.events.iter().find_map(|e| match e {
                 egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, .. } => Some(*pos),
@@ -290,10 +301,6 @@ fn window_drag(ui: &mut Ui, rect: Rect, name: &str) {
         ui.ctx().data_mut(|d| d.insert_temp(sent, true));
         ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
         let_the_button_go(ui.ctx());
-    }
-    if resp.double_clicked() {
-        let maximized = ui.input(|i| i.viewport().maximized.unwrap_or(false));
-        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
     }
 }
 
