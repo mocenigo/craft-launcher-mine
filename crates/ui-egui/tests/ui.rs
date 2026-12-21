@@ -4273,6 +4273,8 @@ fn the_header_logo_moves_and_maximizes_the_window_and_a_click_still_goes_home() 
         assert_eq!(h.state().as_ref().expect("launcher").page(), artcraft_launcher_ui_egui::Page::Apps, "{bar:?}: a click on the logo goes home");
         assert!(!asked.iter().any(|c| matches!(c, egui::ViewportCommand::Maximized(_))), "{bar:?}: one click is no double-click");
 
+        // Let the earlier Home click lapse before starting the double-click.
+        h.run_steps(40);
         let mut asked = click_at(&mut h, logo);
         asked.extend(click_at(&mut h, logo));
         assert!(
