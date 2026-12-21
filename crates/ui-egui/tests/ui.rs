@@ -4279,7 +4279,12 @@ fn the_header_logo_moves_and_maximizes_the_window_and_a_click_still_goes_home() 
         for (frame, pressed) in [true, false, true, false].into_iter().enumerate() {
             let input = h.input_mut();
             input.time = Some(start + frame as f64 * 0.05);
-            input.events.push(egui::Event::PointerButton { pos: logo, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
+            input.events.push(egui::Event::PointerButton {
+                pos: logo,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
             h.step();
             asked.extend(h.output().viewport_output.values().flat_map(|v| v.commands.iter().cloned()));
         }
