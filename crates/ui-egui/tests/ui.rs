@@ -4273,10 +4273,16 @@ fn the_header_logo_moves_and_maximizes_the_window_and_a_click_still_goes_home() 
         assert_eq!(h.state().as_ref().expect("launcher").page(), artcraft_launcher_ui_egui::Page::Apps, "{bar:?}: a click on the logo goes home");
         assert!(!asked.iter().any(|c| matches!(c, egui::ViewportCommand::Maximized(_))), "{bar:?}: one click is no double-click");
 
-        // Let the earlier Home click lapse before starting the double-click.
-        h.run_steps(40);
-        let mut asked = click_at(&mut h, logo);
-        asked.extend(click_at(&mut h, logo));
+        // A harness step defaults to 250 ms. Send the clicks 100 ms apart.
+        let mut asked = Vec::new();
+        let start = h.ctx.input(|i| i.time) + 1.0;
+        for (frame, pressed) in [true, false, true, false].into_iter().enumerate() {
+            let input = h.input_mut();
+            input.time = Some(start + frame as f64 * 0.05);
+            input.events.push(egui::Event::PointerButton { pos: logo, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
+            h.step();
+            asked.extend(h.output().viewport_output.values().flat_map(|v| v.commands.iter().cloned()));
+        }
         assert!(
             asked.iter().any(|c| matches!(c, egui::ViewportCommand::Maximized(true))),
             "{bar:?}: a double-click on the logo maximizes the window"
